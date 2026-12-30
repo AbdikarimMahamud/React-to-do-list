@@ -6,6 +6,17 @@ import { nanoid } from 'nanoid'
 
 function App() {
  const [task,setTask]=React.useState("")
+ const [isDark,setIsDark]=React.useState(()=>{
+  try{
+   const theme=localStorage.getItem('themeKey')
+   return theme? JSON.parse(theme):false
+  }
+
+  catch{
+    return false
+  }
+ 
+ })
  const [taskList,setTaskList]=React.useState(()=>{
    try{
     const saved=localStorage.getItem('taskArchive')
@@ -15,6 +26,17 @@ function App() {
     return []
    }
  })
+
+ React.useEffect(()=>{
+  try{
+  localStorage.setItem('themeKey',JSON.stringify(isDark))
+  }
+
+  catch(error){
+    console.log(`there was an error,use this information to troubleshoot ${error}`)
+  }
+  
+ },[isDark])
 
  React.useEffect(()=>{
   try{
@@ -35,10 +57,19 @@ function App() {
       setTaskList(PrevList=>PrevList.filter(task=>taskId!==task.id))
     }
 
+    function setTheme(){
+    setIsDark(prevStatus=>!prevStatus)
+    }
+
   return (
 
    
-    <div className=' flex flex-col items-center content-center mt-[] bg-blue-300 mw-screen h-screen pt-[20vh] '>
+    <div className={` flex relative  flex-col items-center content-center mt-[] ${isDark?'bg-black':'bg-blue-300' }  mw-screen h-screen pt-[20vh] `}>
+    <div  className=' track cursor-pointer absolute bg-blue-800 p-1 w-20 h-10 text-center rounded-s-full rounded-e-full right-6 top-5'>
+      <div className='bg-blue-200 thumb w-[50%] h-[100%] rounded-[99px]'
+      onClick={setTheme}
+      ></div>
+      </div>
    <form className='flex flex-row gap-[0.5rem]' action={createNewTask}>
     <input className=' outline-0 w-[20rem] h-[2.5rem] border-2 text-center placeholder:text-blue-200 border-red-950 rounded-s-xl rounded-e-xl' type="text" name='new-task' placeholder='Enter new task to add to your list' />
      <button className='text-[1.6rem] cursor-pointer'>➡️</button>
