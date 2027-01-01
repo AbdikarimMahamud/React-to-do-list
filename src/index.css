@@ -19,3 +19,7 @@
     color: lightskyblue;
     border: 1px solid lightskyblue;
 }
+
+::-webkit-scrollbar{
+    display: none;
+}

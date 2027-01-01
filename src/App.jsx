@@ -1,8 +1,17 @@
+import {initializeApp} from 'firebase/app'
+import {getDatabase,ref,push,onValue} from 'firebase/database'
 
 import './App.css'
 import React from 'react'
 import { nanoid } from 'nanoid'
 
+const appSettings={
+  databaseURL:"https://mytodolist-abaad-default-rtdb.firebaseio.com/"
+}
+
+const app=initializeApp(appSettings)
+const database=getDatabase(app)
+const TasksDb= ref(database,'TasksDb');
 
 function App() {
  const [task,setTask]=React.useState("")
@@ -19,8 +28,8 @@ function App() {
  })
  const [taskList,setTaskList]=React.useState(()=>{
    try{
-    const saved=localStorage.getItem('taskArchive')
-    return saved? JSON.parse(saved):[]
+   
+    return []
    }
    catch{
     return []
@@ -40,7 +49,7 @@ function App() {
 
  React.useEffect(()=>{
   try{
-  localStorage.setItem('taskArchive',JSON.stringify(taskList))
+
   }
  catch{
 
@@ -64,7 +73,7 @@ function App() {
   return (
 
    
-    <div className={` flex relative  flex-col items-center content-center mt-[] ${isDark?'bg-black':'bg-blue-300' }  mw-screen h-screen pt-[20vh] `}>
+    <div className={` flex relative  flex-col items-center content-center mt-[] overflow-y-auto ${isDark?'bg-black':'bg-blue-300' }  mw-screen h-screen pt-[20vh] `}>
     <div  className=' track cursor-pointer absolute bg-blue-800 p-1 w-20 h-10 text-center rounded-s-full rounded-e-full right-6 top-5'>
       <div className='bg-blue-200 thumb w-[50%] h-[100%] rounded-[99px]'
       onClick={setTheme}
