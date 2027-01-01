@@ -1,5 +1,5 @@
 import {initializeApp} from 'firebase/app'
-import {getDatabase,ref,push,onValue} from 'firebase/database'
+import {getDatabase,ref,push,onValue,remove} from 'firebase/database'
 
 import './App.css'
 import React from 'react'
@@ -26,15 +26,7 @@ function App() {
   }
  
  })
- const [taskList,setTaskList]=React.useState(()=>{
-   try{
-   
-    return []
-   }
-   catch{
-    return []
-   }
- })
+ const [taskList,setTaskList]=React.useState([])
 
  React.useEffect(()=>{
   try{
@@ -49,21 +41,43 @@ function App() {
 
  React.useEffect(()=>{
   try{
+  onValue(TasksDb,(snapshot)=>{
+  const data=snapshot.val()
+    if(data){
+      const tasksArchive=Object.entries(data)
+      const formattedArchivedTasks=tasksArchive.map(archivedTask=>{
+        return(
+          {
+            id:archivedTask[0],
+          content: archivedTask[1]
+          }
+        )
+      })
+      setTaskList(prevTaskList=>[...formattedArchivedTasks])
+    }
 
+    else{
+      setTaskList([])
+    }
+  })
   }
- catch{
-
+ catch(error){
+  return []
  }
- },[taskList])
+ },[])
    function createNewTask(formData){
       const newTask=formData.get("new-task")
       if(newTask){
-      setTaskList(prev=>[...prev,{content:newTask,id:nanoid()}])
+        const newTaskRef= push(TasksDb,newTask)
+      setTaskList(prev=>[...prev,{content:newTask,id:newTaskRef.key}])
+     
       }
     }
   
     function deleteTask(taskId){
       setTaskList(PrevList=>PrevList.filter(task=>taskId!==task.id))
+      remove(ref(database, `TasksDb/${taskId}`))
+
     }
 
     function setTheme(){
